@@ -1,0 +1,46 @@
+Evidence 06 - after the human review of PR #3 (Tulebayeva Tomiris, ttaermy)
+Generated 2026-12-02 00:25    , Node v24.15.0, Python 3.12.6
+
+== 1. Final branch fix/duration-feedback @ fa66e45 ==
+$ node --test "prototype/tests/*.test.mjs"
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.2748
+
+$ cd python && python -m unittest -v test_booking
+Ran 24 tests in 0.001s
+
+OK
+$ cd prototype/final && npx vite build
+✓ built in 1.29s
+
+== 2. Mutant on fa66e45: overlap check 'end > bStart' changed to 'end >= bStart' (temporary copy) ==
+not ok 12 - multiple bookings gap 660-720 -> Available (AC4)
+not ok 27 - adjacent before (ends when the booking starts): 570-600 -> available (AC-2.4)
+# tests 32
+# pass 30
+# fail 2
+
+== 3. Reviewed code 23a7417 with the OLD message restored (reviewer claim 25/29) ==
+not ok 18 - 121 minutes (720-841) -> Unavailable with actionable feedback (AC-2.3)
+not ok 19 - 125 minutes (720-845) -> plural minutes in the suggestion (AC-2.3)
+not ok 27 - suggested end always satisfies the duration rule (AC-2.3)
+not ok 28 - suggested end near midnight and with a one-digit hour (AC-2.3)
+# tests 29
+# pass 25
+# fail 4
+
+== 4. Windows cmd.exe with the README command (reviewer question about glob in cmd) ==
+# tests 32
+# pass 32
+# fail 0
+
+== 5. Cases added after the review, observed on fa66e45 ==
+adjacent before 09:30-10:00            {"ok":true,"rule":null,"reason":null}
+out of range + too long 22:00-24:01    {"ok":false,"rule":"out_of_range","reason":"Times must be between 00:00 and 24:00 (0-1440 minutes)."}
+blocked + overlap 10:30-11:30          {"ok":false,"rule":"room_blocked","reason":"This room is currently blocked and cannot be booked."}

@@ -1,0 +1,45 @@
+# Independent verification of AI review findings - 2026-12-01 22:24 +0500
+
+## SEC-1: how result.reason is rendered; any raw-HTML sinks?
+$ grep -rn "dangerouslySetInnerHTML\|innerHTML\|eval(" prototype/final/src prototype/final/index.html
+(no matches)
+$ grep -n "result.reason" prototype/final/src/App.jsx
+172:                    : result.reason}
+
+## SEC-2: author e-mail in commit metadata, repo visibility
+$ git log --format="%h %an <%ae>" --all | sort -u -k2 | head
+e570436 Daruly <***@mail.ru>
+0905085 Daruly <***@mail.ru>
+9b39491 Daruly <***@mail.ru>
+a18ff1d Daruly <***@mail.ru>
+$ gh repo view --json visibility
+PUBLIC
+
+## PERF-1: copies of the minutes -> HH:MM formatter
+$ grep -rn "padStart" prototype/final/src
+prototype/final/src/App.jsx:21:  `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
+prototype/final/src/canBook.js:51:      reason: `Start time must be strictly after the current time (${String(Math.floor(now / 60)).padStart(2, '0')}:${String(now % 60).padStart(2, '0')}).`,
+prototype/final/src/canBook.js:61:    const latestEndText = `${String(Math.floor(latestEnd / 60)).padStart(2, '0')}:${String(latestEnd % 60).padStart(2, '0')}`
+prototype/final/src/canBook.js:73:      const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+
+## PERF-3: overlapping checks between the two test files
+prototype/tests/canBook.test.mjs:16:test('Task4 touching 660-720 -> Available (AC4)', () => assert.equal(ok(660, 720, NOW, false, EXISTING), true))
+prototype/tests/canBook.test.mjs:17:test('Task4 overlap 630-690 -> Unavailable (AC4)', () => assert.equal(ok(630, 690, NOW, false, EXISTING), false))
+prototype/tests/canBook.test.mjs:18:test('Task4 blocked 660-720 -> Unavailable (AC3)', () => assert.equal(ok(660, 720, NOW, true, EXISTING), false))
+prototype/tests/canBook.test.mjs:19:test('Task4 exactly 120 720-840 -> Available (AC2)', () => assert.equal(ok(720, 840, NOW, false, EXISTING), true))
+prototype/tests/canBook.test.mjs:20:test('Task4 121 min 720-841 -> Unavailable (AC2)', () => assert.equal(ok(720, 841, NOW, false, EXISTING), false))
+prototype/tests/canBook.test.mjs:28:  assert.equal(ok(660, 720, NOW, false, [[600, 660], [720, 780], [900, 960]]), true))
+prototype/tests/canBook.test.mjs:34:  canBook(660, 720, NOW, false, bookings)
+prototype/tests/canBook.test.mjs:35:  canBook(630, 690, NOW, false, bookings)
+prototype/tests/canBook.test.mjs:39:  for (const args of [[540, 570], [630, 690], [720, 841], [720, 660]]) {
+prototype/tests/durationFeedback.test.mjs:17:  assert.deepEqual(canBook(720, 840, NOW, false, EXISTING), { ok: true, rule: null, reason: null })
+prototype/tests/durationFeedback.test.mjs:21:  const r = canBook(720, 841, NOW, false, EXISTING)
+prototype/tests/durationFeedback.test.mjs:37:  assert.equal(canBook(630, 690, NOW, false, EXISTING).rule, 'conflict')
+prototype/tests/durationFeedback.test.mjs:38:  assert.equal(canBook(660, 720, NOW, true, EXISTING).rule, 'room_blocked')
+prototype/tests/durationFeedback.test.mjs:39:  assert.equal(canBook(660, 720, NOW, false, EXISTING).ok, true)
+prototype/tests/durationFeedback.test.mjs:44:  assert.equal(canBook(720, 841, NOW, true, EXISTING).rule, 'room_blocked')
+prototype/tests/durationFeedback.test.mjs:50:  canBook(720, 841, NOW, false, bookings)
+
+## README Node version vs glob test command
+27:- Node.js 18+ (tested with Node 24)
+48:node --test "prototype/tests/*.test.mjs"
