@@ -10,6 +10,7 @@ All data is fictional (one room, fixed "now" = 09:00, one existing booking 10:00
 |------|------------|
 | `prototype/final/` | React + Vite UI. `src/canBook.js` holds the booking rules, `src/App.jsx` the form |
 | `prototype/tests/canBook.test.mjs` | Node built-in test runner suite for `canBook.js` |
+| `prototype/tests/durationFeedback.test.mjs` | Regression suite for the duration boundary and its message (issues #1, #2) |
 | `python/booking.py` | Reference implementation of the same rules |
 | `python/test_booking.py` | `unittest` suite (24 cases) |
 
@@ -24,7 +25,7 @@ All data is fictional (one room, fixed "now" = 09:00, one existing booking 10:00
 
 ## Requirements
 
-- Node.js 18+ (tested with Node 24)
+- Node.js 22+ (tested with Node 24; the quoted glob in the test command needs a Node version with `--test` glob support)
 - Python 3.10+ (tested with Python 3.12)
 
 ## Setup
@@ -45,7 +46,7 @@ npm run dev        # http://localhost:5173
 
 ```bash
 # JavaScript rules (from the repository root)
-node --test prototype/tests/canBook.test.mjs
+node --test "prototype/tests/*.test.mjs"
 
 # Python reference implementation
 cd python
