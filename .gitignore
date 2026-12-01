@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+# Python caches
+__pycache__/
+*.pyc
+.venv/
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+# Local-only submission material (contains personal data)
+submission/
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
