@@ -1,0 +1,77 @@
+# RED: regression test before the fix, branch fix/duration-feedback - 2026-12-01 22:19 +0500
+$ node --test "prototype/tests/*.test.mjs"
+✔ Task4 touching 660-720 -> Available (AC4) (1.8202ms)
+✔ Task4 overlap 630-690 -> Unavailable (AC4) (0.1953ms)
+✔ Task4 blocked 660-720 -> Unavailable (AC3) (0.161ms)
+✔ Task4 exactly 120 720-840 -> Available (AC2) (0.1193ms)
+✔ Task4 121 min 720-841 -> Unavailable (AC2) (0.1157ms)
+✔ Task4 starts now 540-570 -> Unavailable (AC1) (0.1185ms)
+✔ reversed 720-660 -> Unavailable (AC1) (0.0931ms)
+✔ zero length 700-700 -> Unavailable (AC1) (0.1357ms)
+✔ end of day 1380-1440 -> Available (AC1) (0.1559ms)
+✔ past end of day 1380-1441 -> Unavailable (AC1) (0.2012ms)
+✔ non-integer 660.5 -> Unavailable (AC1) (0.1466ms)
+✔ multiple bookings gap 660-720 -> Available (AC4) (0.1192ms)
+✔ multiple bookings overlap 850-910 -> Unavailable (AC4) (0.1356ms)
+✔ existing bookings not mutated (AC5) (0.1303ms)
+✔ every rejection carries a readable reason (AC6) (0.2124ms)
+✔ 0 minutes (720-720) -> Unavailable, start must be earlier (AC-2.1) (0.8257ms)
+✔ 120 minutes (720-840) -> Available (AC-2.2) (0.6891ms)
+✖ 121 minutes (720-841) -> Unavailable with actionable feedback (AC-2.3) (0.648ms)
+✖ 125 minutes (720-845) -> plural minutes in the suggestion (AC-2.3) (1.0439ms)
+✔ overlap, blocked room and adjacent interval keep their results (AC-2.4) (0.2386ms)
+✔ blocked room still wins over an over-limit duration (AC-2.4) (0.1404ms)
+✔ checking an over-limit request does not mutate existing bookings (AC-2.4) (0.1715ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 20
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.0425
+
+✖ failing tests:
+
+test at prototype\tests\durationFeedback.test.mjs:20:1
+✖ 121 minutes (720-841) -> Unavailable with actionable feedback (AC-2.3) (0.648ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /120-minute limit/. Input:
+  
+  'Duration is 121 minutes; the maximum is 120 minutes.'
+  
+      at TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/smart-campus-room-checker/prototype/tests/durationFeedback.test.mjs:25:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Duration is 121 minutes; the maximum is 120 minutes.',
+    expected: /120-minute limit/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at prototype\tests\durationFeedback.test.mjs:30:1
+✖ 125 minutes (720-845) -> plural minutes in the suggestion (AC-2.3) (1.0439ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /shorten the booking by 5 minutes/i. Input:
+  
+  'Duration is 125 minutes; the maximum is 120 minutes.'
+  
+      at TestContext.<anonymous> (file:///C:/DDisk/Programming/Codes/smart-campus-room-checker/prototype/tests/durationFeedback.test.mjs:33:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Duration is 125 minutes; the maximum is 120 minutes.',
+    expected: /shorten the booking by 5 minutes/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+exit=1

@@ -1,0 +1,58 @@
+# Baseline test run on main @ a18ff1d - 2026-12-01 22:18 +0500
+$ node --test prototype/tests/canBook.test.mjs
+✔ Task4 touching 660-720 -> Available (AC4) (4.5055ms)
+✔ Task4 overlap 630-690 -> Unavailable (AC4) (0.4733ms)
+✔ Task4 blocked 660-720 -> Unavailable (AC3) (0.3804ms)
+✔ Task4 exactly 120 720-840 -> Available (AC2) (0.3016ms)
+✔ Task4 121 min 720-841 -> Unavailable (AC2) (0.3269ms)
+✔ Task4 starts now 540-570 -> Unavailable (AC1) (0.3495ms)
+✔ reversed 720-660 -> Unavailable (AC1) (0.2825ms)
+✔ zero length 700-700 -> Unavailable (AC1) (0.3538ms)
+✔ end of day 1380-1440 -> Available (AC1) (0.3452ms)
+✔ past end of day 1380-1441 -> Unavailable (AC1) (0.2967ms)
+✔ non-integer 660.5 -> Unavailable (AC1) (0.1882ms)
+✔ multiple bookings gap 660-720 -> Available (AC4) (0.1928ms)
+✔ multiple bookings overlap 850-910 -> Unavailable (AC4) (0.2426ms)
+✔ existing bookings not mutated (AC5) (0.2579ms)
+✔ every rejection carries a readable reason (AC6) (0.3611ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.8677
+exit=0
+
+$ cd python && python -m unittest -v test_booking
+test_end_after_1440_is_rejected (test_booking.AdditionalBoundaryCases.test_end_after_1440_is_rejected) ... ok
+test_end_of_day_1440_is_allowed (test_booking.AdditionalBoundaryCases.test_end_of_day_1440_is_allowed) ... ok
+test_gap_between_multiple_bookings_is_available (test_booking.AdditionalBoundaryCases.test_gap_between_multiple_bookings_is_available) ... ok
+test_inputs_are_not_mutated (test_booking.AdditionalBoundaryCases.test_inputs_are_not_mutated) ... ok
+test_negative_start_is_rejected (test_booking.AdditionalBoundaryCases.test_negative_start_is_rejected) ... ok
+test_non_integer_times_are_rejected (test_booking.AdditionalBoundaryCases.test_non_integer_times_are_rejected) ... ok
+test_overlap_with_later_of_multiple_bookings (test_booking.AdditionalBoundaryCases.test_overlap_with_later_of_multiple_bookings) ... ok
+test_request_containing_existing_is_rejected (test_booking.AdditionalBoundaryCases.test_request_containing_existing_is_rejected) ... ok
+test_request_inside_existing_is_rejected (test_booking.AdditionalBoundaryCases.test_request_inside_existing_is_rejected) ... ok
+test_returns_real_bool (test_booking.AdditionalBoundaryCases.test_returns_real_bool) ... ok
+test_reversed_times_are_rejected (test_booking.AdditionalBoundaryCases.test_reversed_times_are_rejected) ... ok
+test_start_before_now_is_rejected (test_booking.AdditionalBoundaryCases.test_start_before_now_is_rejected) ... ok
+test_start_one_minute_after_now_is_available (test_booking.AdditionalBoundaryCases.test_start_one_minute_after_now_is_available) ... ok
+test_start_zero_cannot_be_after_now (test_booking.AdditionalBoundaryCases.test_start_zero_cannot_be_after_now) ... ok
+test_touching_start_of_existing_is_available (test_booking.AdditionalBoundaryCases.test_touching_start_of_existing_is_available) ... ok
+test_truthy_blocked_flag_rejects_request (test_booking.AdditionalBoundaryCases.test_truthy_blocked_flag_rejects_request) ... ok
+test_unsorted_bookings_still_detect_overlap (test_booking.AdditionalBoundaryCases.test_unsorted_bookings_still_detect_overlap) ... ok
+test_zero_length_interval_is_rejected (test_booking.AdditionalBoundaryCases.test_zero_length_interval_is_rejected) ... ok
+test_121_minutes_is_unavailable (test_booking.Task4AcceptanceCases.test_121_minutes_is_unavailable) ... ok
+test_blocked_room_is_unavailable (test_booking.Task4AcceptanceCases.test_blocked_room_is_unavailable) ... ok
+test_exactly_120_minutes_is_available (test_booking.Task4AcceptanceCases.test_exactly_120_minutes_is_available) ... ok
+test_overlap_is_unavailable (test_booking.Task4AcceptanceCases.test_overlap_is_unavailable) ... ok
+test_starts_now_is_unavailable (test_booking.Task4AcceptanceCases.test_starts_now_is_unavailable) ... ok
+test_touching_end_of_existing_is_available (test_booking.Task4AcceptanceCases.test_touching_end_of_existing_is_available) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.002s
+
+OK
+exit=0
