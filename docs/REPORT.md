@@ -1,6 +1,6 @@
 # AI-Driven Software Engineering - Practice #14 (Practice work #13: Team Workflow and Collaboration)
 
-**Student:** Aidaruly Ali - **Project:** Smart Campus Room Availability Checker (fictional data) - **Date:** 2026-12-01
+**Student:** Aidaruly Ali - **Project:** Smart Campus Room Availability Checker (fictional data) - **Date:** 2026-12-01, updated 2026-12-02 after the human review
 **AI tool:** Claude Code (Claude desktop app), model Claude Opus 5.5 (`claude-opus-5-5`); review roles run as Claude Code sub-agents.
 **Repository:** https://github.com/Daruly/smart-campus-room-checker (public)
 
@@ -11,8 +11,8 @@
 | Repository | `Daruly/smart-campus-room-checker` |
 | Baseline commit (tag `baseline`) | `a18ff1d` - imports the final Smart Campus code from Assignment #03 (React + Vite UI, `canBook.js`, node:test suite, Python reference with 24 unittest cases), README and `.gitignore` |
 | Feature branch | `fix/duration-feedback` |
-| Feature commits | `9b39491` test (#2, red by design) - `0905085` fix (#1) - `a710ec8` tests after AI review (#2) - `23a7417` message wording + README after AI review (#1) |
-| Final commit of the PR branch | `23a7417` (`23a74176d5d7a090651af2089956d928f6fbdd85`); baseline full id `a18ff1ddde11fd4da6b92e0f11563d07d13d077e` |
+| Feature commits | `9b39491` test (#2, red by design) - `0905085` fix (#1) - `a710ec8` tests after AI review (#2) - `23a7417` message wording + README after AI review (#1) - `42d0b00` tests after human review (#2) - `fa66e45` comment cleanup after human review (#1) |
+| Final commit of the PR branch | `fa66e45` (`fa66e45f7b25674a4b1081ce3bf613c75653df95`); the human review was done on `23a7417` (`23a74176d5d7a090651af2089956d928f6fbdd85`); baseline full id `a18ff1ddde11fd4da6b92e0f11563d07d13d077e` |
 | Pull request | [#3](https://github.com/Daruly/smart-campus-room-checker/pull/3) into `main` |
 | Documentation branch / PR | `docs/practice-report` / [#5](https://github.com/Daruly/smart-campus-room-checker/pull/5) |
 
@@ -36,13 +36,13 @@ Both issues reference each other ("Related: #1/#2") and are linked from PR #3 wi
 
 ## 3. Branch and implementation (Task #03)
 
-Only `canBook.js` (the `too_long` message), a new test file and one README line changed. Booking rules, their order and the fictional data (`NOW = 09:00`, booking 10:00-11:00) are untouched; nothing was pushed to `main` after the baseline.
+Only `canBook.js` (the `too_long` message and its comment), a new test file and the README test section changed. Booking rules, their order and the fictional data (`NOW = 09:00`, booking 10:00-11:00) are untouched; nothing was pushed to `main` after the baseline.
 
 | | Message for 12:00-14:01 (121 minutes) |
 |--|--|
 | Before | Duration is 121 minutes; the maximum is 120 minutes. |
 | After, first version (`0905085`) | Duration is 121 minutes, which is over the 120-minute limit. Shorten the booking by 1 minute: end at 14:00 or earlier. |
-| After, final (`23a7417`, wording corrected after AI review TEST-2) | Duration is 121 minutes, which is over the 120-minute limit. To fit the limit, shorten the booking by 1 minute (end at 14:00 or earlier). |
+| After, final (`23a7417`, wording corrected after AI review TEST-2; unchanged by the human review) | Duration is 121 minutes, which is over the 120-minute limit. To fit the limit, shorten the booking by 1 minute (end at 14:00 or earlier). |
 
 <div class="grid2">
 <figure><img src="evidence/screenshots/before-121-minutes.png"><figcaption>Before (main @ a18ff1d)</figcaption></figure>
@@ -51,7 +51,7 @@ Only `canBook.js` (the `too_long` message), a new test file and one README line 
 
 ## 4. Tests (Task #04)
 
-Commands: `node --test "prototype/tests/*.test.mjs"` (Node 24.15.0) and `python -m unittest -v test_booking` (Python 3.12). Raw logs: `docs/evidence/01-baseline-tests.txt`, `02-regression-red.txt`, `03-regression-green.txt`, `04-ai-review-verification.txt`, `05-after-review-green.txt`.
+Commands: `node --test "prototype/tests/*.test.mjs"` (Node 24.15.0) and `python -m unittest -v test_booking` (Python 3.12). Raw logs: `docs/evidence/01-baseline-tests.txt`, `02-regression-red.txt`, `03-regression-green.txt`, `04-ai-review-verification.txt`, `05-after-review-green.txt`, `06-after-human-review.txt`.
 
 | Run | JavaScript | Python | Result |
 |-----|-----------|--------|--------|
@@ -60,8 +60,11 @@ Commands: `node --test "prototype/tests/*.test.mjs"` (Node 24.15.0) and `python 
 | After the fix (`0905085`) | 22/22 pass | 24/24 pass | GREEN; `vite build` OK |
 | After the AI-review changes (`23a7417`) | 29/29 pass | 24/24 pass | GREEN; `vite build` OK |
 | Mutant check: `existing.sort()` added before the overlap loop | new file alone: 13 pass, 1 fail | - | mutation caught (TEST-3) |
+| Reviewer check: old message restored on `23a7417` | 25/29 pass, 4 fail (the message tests) | - | message regressions caught |
+| After the human review (`fa66e45`) | 32/32 pass (also in Windows `cmd.exe`) | 24/24 pass | GREEN; `vite build` OK |
+| Mutant check: overlap `end > bStart` changed to `end >= bStart` | 30/32 pass, 2 fail (one in each suite) | - | mutation caught |
 
-**Expected vs observed (final code).** The observed column was generated by calling `canBook` on commit `23a7417` (`docs/evidence/test-table.md`). The automated suites assert the same cases.
+**Expected vs observed (final code).** The observed column for T01-T15 was generated by calling `canBook` on commit `23a7417` (`docs/evidence/test-table.md`), and for T16-T18 on `fa66e45` (`06-after-human-review.txt`). `canBook` logic is identical in both commits; only a comment changed. The automated suites assert the same cases.
 
 | ID | Case | Expected | Observed (final, 23a7417) | Criteria | Result |
 |----|------|----------|---------------------------|----------|--------|
@@ -80,23 +83,61 @@ Commands: `node --test "prototype/tests/*.test.mjs"` (Node 24.15.0) and `python 
 | T13 | 22:00-24:00 (120 min, end = 1440) | Available | Available | AC2, AC1 | PASS |
 | T14 | One-digit hour, now 00:00, 00:01-03:20 | Unavailable, ... end at 02:01 or earlier | Unavailable, too_long: "Duration is 199 minutes, which is over the 120-minute limit. To fit the limit, shorten the booking by 79 minutes (end at 02:01 or earlier)." | AC-2.3 | PASS |
 | T15 | Frozen bookings on ok / conflict / too_long paths | No mutation, no exception | no exception; bookings unchanged | AC-1.4, AC5 | PASS |
+| T16 | Adjacent before 09:30-10:00 (ends when 10:00-11:00 starts) | Available | Available | AC-1.4, AC3 (human review) | PASS |
+| T17 | Out of range + too long 22:00-24:01 | Unavailable, out_of_range (no "24:00" advice) | Unavailable, out_of_range | AC1, AC-2.4 (human review) | PASS |
+| T18 | Blocked + overlap 10:30-11:30 | Unavailable, room_blocked | Unavailable, room_blocked | AC-2.4 (human review) | PASS |
 
 
 ## 5. Pull request (Task #05)
 
-[PR #3](https://github.com/Daruly/smart-campus-room-checker/pull/3) "fix: clearer feedback for durations over 120 minutes (#1, #2)" describes the problem, a table of changed files, the test table, red/green log links, before/after screenshots and risks, and contains a review-gate checklist. The author did not approve it.
+[PR #3](https://github.com/Daruly/smart-campus-room-checker/pull/3) "fix: clearer feedback for durations over 120 minutes (#1, #2)" describes the problem, a table of changed files, the test table, red/green log links, before/after screenshots and risks, and contains a review-gate checklist. The author did not approve it. After the human review the description was updated: it now states the README requirement change (Node 18+ to 22+) explicitly, adds the post-review test run and the 25/29 check, and links the human review in the review gate.
 
 ## 6. Human code review (Task #06)
 
-**Status at the time of writing: PENDING.** The practice requires an independent human reviewer, and the author must not approve his own pull request. No teammate review has happened yet, so this report does **not** claim one. Nothing in this section is simulated.
+The practice requires an independent human reviewer, and the author must not approve his own pull request. Teammate Tulebayeva Tomiris reviewed PR #3. Nothing in this section is simulated; where the evidence is weaker than a normal GitHub approval, the report says so.
 
-What is prepared for the reviewer:
-- [`docs/review-guide.md`](review-guide.md): a 10-minute checklist covering correctness, tests, security, maintainability and evidence, how to run the tests locally, and the rule to leave at least two substantive line comments and record Approve / Request changes / Comment with a justification.
-- Two questions the author already expects a reviewer to raise (found by the AI review and the author, see section 7):
-  1. The message shows a 24-hour end time ("14:00") while the browser time picker may show "02:00 PM".
-  2. Should the duplicated `HH:MM` formatting be unified now or in a follow-up?
+### Reviewer: Tulebayeva Tomiris (GitHub `ttaermy`), background in data analytics
 
-When the teammate reviews, the PR conversation shows the comments, the author's answers and the decision. Section 10 then needs updating: reviewer name, decision and screenshot.
+- **Preparation:** she received [`docs/review-guide.md`](review-guide.md) and a questionnaire ([`docs/review-questionnaire.md`](review-questionnaire.md)) with the project context, the full diff and 16 open questions on correctness, tests, requirements, code, security and analytics. The questions do not contain answers.
+- **What she checked, as stated in her review:** she cloned the branch, ran `node --test "prototype/tests/*.test.mjs"` on Node 22 (29/29), restored the old message (25/29) and recomputed several messages by hand (11:00-13:05, 21:40-24:00, 00:00-02:01).
+- **Decision:** **Approve** with 3 non-blocking line comments, on commit `23a7417`.
+- **How it was posted:** she could not sign in to her own GitHub account. The review was therefore posted from the author's account `Daruly` (2026-12-02 00:02, UTC+5), with a note at the top that names her and gives the reason. GitHub records it as a *comment* by the author, not as an independent approval. Once she regained access, she also approved from her own account (see "Approval from the reviewer's own account" below).
+- **Link:** https://github.com/Daruly/smart-campus-room-checker/pull/3#pullrequestreview-6138021454 (screenshot `gh-10-human-review.png`).
+
+| # | File:line (at `23a7417`) | Reviewer comment (short) | Author answer (in the thread) | Result |
+|---|--------------------------|--------------------------|-------------------------------|--------|
+| 1 | `durationFeedback.test.mjs:41` | The combined-case table has only touching on the right. Touching on the left is covered in `canBook.test.mjs`, but add `[570, 600, ...]` so the table stands on its own (optional). | Accepted. Also added two cases from her answer to Q4: out_of_range before too_long (1320-1441) and blocked plus overlap. | `42d0b00`; T16-T18; the `end >= bStart` mutant now fails in both suites |
+| 2 | `README.md:28` | Node 18+ becomes 22+ only for the test glob. Either list the files explicitly, or state the requirement change in the PR (AC-1.5). "20/22" belongs to the early test version; the old message now gives 25/29. | Kept Node 22+ (Node 18 and 20 are end-of-life; the quoted glob is expanded by Node and works in `cmd.exe`, verified). Stated the change and the 25/29 check in the PR description. | PR description updated; `06-after-human-review.txt` |
+| 3 | `canBook.js:59` | "(review TEST-2)" means nothing outside this PR. Extract `formatHHMM` separately, not here (AC-1.5). | Comment cleaned. `formatHHMM` and the other proposals moved to Issue #6. | `fa66e45`; [#6](https://github.com/Daruly/smart-campus-room-checker/issues/6) |
+
+**Other points from her review** (not changed in this PR, recorded in [Issue #6](https://github.com/Daruly/smart-campus-room-checker/issues/6)):
+- **Analytics.** `reason` is text for people and changes, so reports must not parse it. `rule` is a good category, but it records only the first failing rule: a too-long request that also overlaps is counted as too_long only. She proposed a structured `details` field.
+- **Owner decisions,** because they change what users see: overlap-aware advice (nearest free slot), 12/24-hour display via `Intl.DateTimeFormat`, and shorter, action-first wording.
+- **"Or split into two bookings" from Issue #1.** She judged this optional and advised against it, because two consecutive bookings would bypass the 120-minute limit.
+
+**Verification of the human review.** The author checked her claims the same way as the AI review (`06-after-human-review.txt`):
+- 25/29 with the old message: confirmed.
+- Her hand-calculated messages: identical to the code output.
+- 1320-1441 gives `out_of_range`: confirmed.
+
+Two statements in her first draft were inaccurate, and she corrected them before posting:
+- Touching on the left *was* already tested: `multiple bookings gap 660-720` fails on the `end >= bStart` mutant.
+- The quoted glob also works in `cmd.exe` (32/32).
+
+<figure><img class="tall" src="evidence/screenshots/gh-10-human-review.png"><figcaption>Review text, three line comments and the author's answers in PR #3</figcaption></figure>
+
+### Approval from the reviewer's own account
+
+After the fixes were pushed, Tomiris regained access to her GitHub account. `ttaermy` was added as a repository collaborator; she accepted the invitation at 00:28 on 2026-12-02 (UTC+5).
+
+- **Decision:** at 00:37 she submitted **Approve** on the final commit `fa66e45`, which includes the fixes for her comments. The approval itself has no text.
+- **What GitHub shows:** PR #3 is *Approved* (review decision `APPROVED`, author association `COLLABORATOR`). Its status is mergeable.
+- **Link:** https://github.com/Daruly/smart-campus-room-checker/pull/3#pullrequestreview-6138618129 (screenshots `gh-11-approval.png` and `gh-12-pr-reviewers.png`).
+
+<div class="grid2">
+<figure><img src="evidence/screenshots/gh-11-approval.png"><figcaption>"ttaermy approved these changes" on fa66e45 (2026-12-02 00:37, UTC+5)</figcaption></figure>
+<figure><img src="evidence/screenshots/gh-12-pr-reviewers.png"><figcaption>PR #3 sidebar: reviewer ttaermy approved; linked issues #1 and #2</figcaption></figure>
+</div>
 
 ## 7. AI-agent review (Task #07)
 
@@ -148,24 +189,27 @@ Review decision checklist (practice slide 29) for PR #3:
 |------|--------|
 | Issue is clear and linked to the PR | Yes: `Closes #1`, `Closes #2` |
 | Diff is focused; no secrets or unrelated changes | Yes: 3 files; secret scan clean (SEC-1/SEC-2) |
-| Required tests pass and evidence is visible | Yes: JS 29/29, Python 24/24, logs linked in the PR |
-| Reviewer questions are answered | AI review comments answered in the PR; human questions pending |
-| Human reviewer approves before merge | **No: no teammate review yet** |
+| Required tests pass and evidence is visible | Yes: JS 32/32, Python 24/24, build OK; logs linked in the PR |
+| Reviewer questions are answered | Yes: all 3 human line comments are answered in their threads (fixes `42d0b00`, `fa66e45`); the AI review was answered earlier |
+| Human reviewer approves before merge | Yes: Tomiris approved from her own account on the final commit `fa66e45` (review decision `APPROVED`); her detailed review is in section 6 |
 
-**Decision: NO MERGE.** Blocker: there is no human teammate approval. PR #3 stays open and issues #1 and #2 stay open; they close automatically when PR #3 is merged. Next steps: (1) a teammate reviews using `docs/review-guide.md`; (2) the author answers the comments and pushes fixes if needed; (3) tests re-run on the PR branch; (4) a human merges with "Squash and merge"; (5) the evidence matrix is updated with the merge commit. The same gate applies to the documentation PR.
+**Decision: APPROVED, ready to merge.** All gates are met. At the time of writing PR #3 is not merged yet. The author merges it with "Squash and merge", which closes issues #1 and #2, and then merges PR #5 with this report.
 
 ## 10. Evidence matrix
 
 | Issue | Branch | Commits | Pull request | Reviewer | Test result | Merge status |
 |-------|--------|---------|--------------|----------|-------------|--------------|
-| [#1](https://github.com/Daruly/smart-campus-room-checker/issues/1) message | `fix/duration-feedback` | `0905085`, `23a7417` | [#3](https://github.com/Daruly/smart-campus-room-checker/pull/3) | AI: security, performance, tests (done, 11 findings triaged). **Human: pending** | JS 29/29, Python 24/24, build OK | **NO MERGE** (human approval missing); issue open |
-| [#2](https://github.com/Daruly/smart-campus-room-checker/issues/2) regression test | `fix/duration-feedback` | `9b39491` (red), `a710ec8` | [#3](https://github.com/Daruly/smart-campus-room-checker/pull/3) | same as above | red 20/22 -> green 22/22 -> 29/29 | **NO MERGE**; issue open |
-| [#4](https://github.com/Daruly/smart-campus-room-checker/issues/4) follow-up | - (not started) | - | - | - | - | open, planned |
-| docs | `docs/practice-report` | `e570436`, `60a68b0` and later | [#5](https://github.com/Daruly/smart-campus-room-checker/pull/5) | **Human: pending** | - | **NO MERGE** |
+| [#1](https://github.com/Daruly/smart-campus-room-checker/issues/1) message | `fix/duration-feedback` | `0905085`, `23a7417`, `fa66e45` | [#3](https://github.com/Daruly/smart-campus-room-checker/pull/3) | AI: security, performance, tests (11 findings triaged). Human: Tomiris (review with 3 comments, all answered, posted via the author's account; then Approve from her own account on `fa66e45`) | JS 32/32, Python 24/24, build OK | **Approved**; merge by the author pending; issue closes on merge |
+| [#2](https://github.com/Daruly/smart-campus-room-checker/issues/2) regression test | `fix/duration-feedback` | `9b39491` (red), `a710ec8`, `42d0b00` | [#3](https://github.com/Daruly/smart-campus-room-checker/pull/3) | same as above | red 20/22 -> 22/22 -> 29/29 -> 32/32 | **Approved**; merge by the author pending; issue closes on merge |
+| [#4](https://github.com/Daruly/smart-campus-room-checker/issues/4) follow-up (AI review) | - (not started) | - | - | - | - | open, planned |
+| [#6](https://github.com/Daruly/smart-campus-room-checker/issues/6) follow-up (human review) | - (not started) | - | - | - | - | open, planned; three items are owner decisions |
+| docs | `docs/practice-report` | `e570436`, `60a68b0`, `b21c5da` and the post-review update | [#5](https://github.com/Daruly/smart-campus-room-checker/pull/5) | author's report, no separate code review | - | merged after PR #3 |
 
 Baseline: `a18ff1d` (tag `baseline`) on `main`; `main` has received no other commits. Screenshots in `docs/evidence/screenshots/`:
 - `gh-01-issue-list.png`, `gh-02-issue-1.png`, `gh-03-issue-2.png`, `gh-08-issue-4-followup.png`: issue tracking
 - `gh-04-pr-conversation.png`, `gh-09-pr-author-update.png`: PR conversation (description, AI review, author update)
+- `gh-10-human-review.png`: the human review, its line comments and the author's answers
+- `gh-11-approval.png`, `gh-12-pr-reviewers.png`: approval from the reviewer's own account and the PR reviewers panel
 - `gh-05-pr-files.png`, `gh-06-pr-commits.png`, `gh-07-branches.png`: diff, commits, branches
 - `before-121-minutes.png`, `after-121-minutes.png`: the validation message
 
@@ -182,6 +226,8 @@ The change itself was tiny: one sentence of feedback. The workflow around it cau
 2. **The red test proved the test works.** The new suite failed on exactly the two message assertions before the fix and passed after it. A test that passes in both states would prove nothing.
 3. **Separate review perspectives found different things.** The security reviewer found no XSS path. It did point out that commit metadata exposes the author's personal e-mail in a public repository, which nobody had thought about. The performance reviewer measured the cost of the change instead of guessing, found a fourth copy of the time formatter, and noticed that the README promised Node 18 while the new test command needs glob support. The test reviewer used mutants to show that two of my own tests were weaker than they looked: the rule order was not pinned, and the non-mutation check could never fail. It also showed that the new advice could suggest a slot that is still taken, which led to clearer wording.
 4. **Verification mattered.** Every AI claim was checked with grep, a test run, `gh` or the Node documentation before it was accepted. One claim could not be checked locally and is marked unverified instead of being reported as fact.
-5. **The gate stopped an unsafe merge.** Every automated check passed, but the human-review gate is not met, so the PR is honestly left open with NO MERGE. Skipping that step was the easiest way to "finish", and the workflow made it visible instead of silent.
+5. **The gate stopped an unsafe merge.** Every automated check passed, but until a teammate reviewed the PR it stayed open with NO MERGE. Skipping that step was the easiest way to "finish", and the workflow made it visible instead of silent.
+6. **The human review found things the AI review did not.** Tomiris looked at the result as a data analyst. `reason` cannot be used in reports, and `rule` hides every rule after the first one, so a too-long request that also overlaps is never counted as a conflict. She also flagged two smaller things. The README requirement change went beyond "message only" (AC-1.5) and had to be visible in the PR. A code comment that points to an internal review ID would mean nothing later. Her claims were verified like the AI's: most were confirmed, and two inaccurate statements were corrected before she posted.
+7. **Account access is part of the workflow.** At first the reviewer could not sign in, so her review had to be posted from the author's account. GitHub cannot tell that apart from a self-review. The gate became verifiable only when she regained access, was added as a collaborator and approved from her own account.
 
-Next time: find the reviewer before opening the PR, and set the commit e-mail to the GitHub noreply address before the first public push.
+Next time: find the reviewers and check that they can sign in to GitHub before opening the PR, and set the commit e-mail to the GitHub noreply address before the first public push.
