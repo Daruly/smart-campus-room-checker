@@ -45,7 +45,7 @@ npm run dev        # http://localhost:5173
 
 ```bash
 # JavaScript rules (from the repository root)
-node --test prototype/tests/canBook.test.mjs
+node --test "prototype/tests/*.test.mjs"
 
 # Python reference implementation
 cd python
