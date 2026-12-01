@@ -56,7 +56,7 @@ export function canBook(start, end, now, blocked, existing) {
   const duration = end - start
   if (duration > MAX_DURATION) {
     // Issue #1: say how far over the limit the request is and which end time meets the limit.
-    // The advice covers the duration rule only; overlaps are reported once the length fits (review TEST-2).
+    // The advice covers the duration rule only; overlaps are reported once the length fits.
     const excess = duration - MAX_DURATION
     const latestEnd = start + MAX_DURATION
     const latestEndText = `${String(Math.floor(latestEnd / 60)).padStart(2, '0')}:${String(latestEnd % 60).padStart(2, '0')}`
