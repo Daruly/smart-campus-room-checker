@@ -33,20 +33,45 @@ test('125 minutes (720-845) -> plural minutes in the suggestion (AC-2.3)', () =>
   assert.match(r.reason, /shorten the booking by 5 minutes/i)
 })
 
-test('overlap, blocked room and adjacent interval keep their results (AC-2.4)', () => {
-  assert.equal(canBook(630, 690, NOW, false, EXISTING).rule, 'conflict')
-  assert.equal(canBook(660, 720, NOW, true, EXISTING).rule, 'room_blocked')
-  assert.equal(canBook(660, 720, NOW, false, EXISTING).ok, true)
-  assert.equal(canBook(540, 600, NOW, false, EXISTING).rule, 'in_the_past')
+// Review TEST-1: assert the full { ok, rule } so a change in rule order cannot pass silently.
+const DECISIONS = [
+  // [start, end, blocked, expected ok, expected rule, why]
+  [630, 690, false, false, 'conflict', 'overlap'],
+  [660, 720, true, false, 'room_blocked', 'blocked room'],
+  [660, 720, false, true, null, 'adjacent interval'],
+  [540, 600, false, false, 'in_the_past', 'starts now'],
+  [720, 841, true, false, 'room_blocked', 'blocked wins over too long'],
+  [630, 841, false, false, 'too_long', 'too long wins over overlap'],
+  [500, 700, false, false, 'in_the_past', 'in the past wins over too long'],
+]
+for (const [start, end, blocked, ok, rule, why] of DECISIONS) {
+  test(`${why}: ${start}-${end} -> ${rule ?? 'available'} (AC-2.4)`, () => {
+    const r = canBook(start, end, NOW, blocked, EXISTING)
+    assert.equal(r.ok, ok)
+    assert.equal(r.rule, rule)
+  })
+}
+
+// Review TEST-2: the advice is about the duration limit only (chosen behaviour, see PR #3).
+test('suggested end always satisfies the duration rule (AC-2.3)', () => {
+  for (let start = NOW + 1; start <= 1440 - 121; start++) {
+    assert.notEqual(canBook(start, start + 120, NOW, false, []).rule, 'too_long')
+  }
+  assert.match(canBook(630, 841, NOW, false, EXISTING).reason, /to fit the limit, shorten the booking by 91 minutes/i)
 })
 
-test('blocked room still wins over an over-limit duration (AC-2.4)', () => {
-  assert.equal(canBook(720, 841, NOW, true, EXISTING).rule, 'room_blocked')
+// Review TEST-4: end-of-day and one-digit-hour formatting.
+test('suggested end near midnight and with a one-digit hour (AC-2.3)', () => {
+  assert.match(canBook(1319, 1440, NOW, false, EXISTING).reason, /23:59 or earlier/)
+  assert.equal(canBook(1320, 1440, NOW, false, EXISTING).ok, true)
+  assert.match(canBook(1, 200, 0, false, []).reason, /02:01 or earlier/)
 })
 
-test('checking an over-limit request does not mutate existing bookings (AC-2.4)', () => {
-  const bookings = [[900, 960], [600, 660]]
-  const snapshot = JSON.stringify(bookings)
-  canBook(720, 841, NOW, false, bookings)
-  assert.equal(JSON.stringify(bookings), snapshot)
+// Review TEST-3: frozen fixtures make any mutation throw, on every result path.
+test('existing bookings are not mutated on ok, conflict and too_long paths (AC-2.4)', () => {
+  const bookings = Object.freeze([Object.freeze([900, 960]), Object.freeze([600, 660])])
+  for (const [start, end] of [[660, 720], [630, 690], [720, 841]]) {
+    assert.doesNotThrow(() => canBook(start, end, NOW, false, bookings))
+  }
+  assert.deepEqual(bookings, [[900, 960], [600, 660]])
 })
