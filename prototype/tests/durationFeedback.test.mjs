@@ -43,6 +43,10 @@ const DECISIONS = [
   [720, 841, true, false, 'room_blocked', 'blocked wins over too long'],
   [630, 841, false, false, 'too_long', 'too long wins over overlap'],
   [500, 700, false, false, 'in_the_past', 'in the past wins over too long'],
+  // Human review (PR #3): touching on the left, the 24:00 edge and blocked plus overlap.
+  [570, 600, false, true, null, 'adjacent before (ends when the booking starts)'],
+  [1320, 1441, false, false, 'out_of_range', 'out of range wins over too long (no 24:00 advice)'],
+  [630, 690, true, false, 'room_blocked', 'blocked wins over overlap'],
 ]
 for (const [start, end, blocked, ok, rule, why] of DECISIONS) {
   test(`${why}: ${start}-${end} -> ${rule ?? 'available'} (AC-2.4)`, () => {
