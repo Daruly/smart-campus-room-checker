@@ -55,10 +55,14 @@ export function canBook(start, end, now, blocked, existing) {
   // AC2: duration must not exceed 120 minutes (exactly 120 is allowed).
   const duration = end - start
   if (duration > MAX_DURATION) {
+    // Issue #1: say how far over the limit the request is and which end time would fit.
+    const excess = duration - MAX_DURATION
+    const latestEnd = start + MAX_DURATION
+    const latestEndText = `${String(Math.floor(latestEnd / 60)).padStart(2, '0')}:${String(latestEnd % 60).padStart(2, '0')}`
     return {
       ok: false,
       rule: 'too_long',
-      reason: `Duration is ${duration} minutes; the maximum is 120 minutes.`,
+      reason: `Duration is ${duration} minutes, which is over the ${MAX_DURATION}-minute limit. Shorten the booking by ${excess} minute${excess === 1 ? '' : 's'}: end at ${latestEndText} or earlier.`,
     }
   }
 
